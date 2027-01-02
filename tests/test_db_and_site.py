@@ -35,7 +35,7 @@ def test_upsert_seen_merged_new(conn):
     assert db.upsert(conn, other_board, NOW.isoformat()) == "merged"
     assert db.upsert(conn, job(title="Records Manager", url="https://x/2"), NOW.isoformat()) == "new"
 
-    jobs = {j["title"]: j for j in db.active_jobs(conn)}
+    jobs = {j["title"]: j for j in db.active_jobs(conn, NOW)}
     archivist = jobs["Digital Archivist"]
     assert len(archivist["listings"]) == 2
     assert archivist["salary"] == "$60,000"  # blank filled from the second board
@@ -82,7 +82,7 @@ def test_expire_by_last_seen_and_deadline(conn):
     db.upsert(conn, job(title="Past deadline", url="https://x/due", deadline="2026-10-30"), NOW.isoformat())
     db.upsert(conn, job(title="Current", url="https://x/ok", deadline="2026-11-30"), NOW.isoformat())
     assert db.expire(conn, NOW) == 2
-    assert [j["title"] for j in db.active_jobs(conn)] == ["Current"]
+    assert [j["title"] for j in db.active_jobs(conn, NOW)] == ["Current"]
 
 
 def test_site_escapes_and_trims_published_fields(conn, tmp_path):
